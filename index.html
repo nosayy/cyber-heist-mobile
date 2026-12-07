@@ -5,11 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Cyber Heist Co-op</title>
   <link rel="stylesheet" href="style.css">
-  <script>
-    const s = document.createElement('script');
-    s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-    document.head.appendChild(s);
-  </script>
 </head>
 <body>
 
@@ -20,7 +15,7 @@
       <p class="subtitle">Otočte obe zariadenia na šírku. Zadajte rovnaký 4-miestny kód miestnosti.</p>
       
       <div class="room-box">
-        <input type="text" id="room-input" maxlength="6" placeholder="KÓD (napr. 4821)" inputmode="numeric">
+        <input type="text" id="room-input" maxlength="6" placeholder="KÓD (napr. 4821)" inputmode="numeric" style="min-width: 0;">
         <button id="gen-code-btn" class="btn-secondary">Generovať</button>
       </div>
 
@@ -35,7 +30,7 @@
         </button>
       </div>
 
-      <div id="status-msg" class="status-text">Pripravený na pripojenie k Supabase...</div>
+      <div id="status-msg" class="status-text">Načítavam server...</div>
     </div>
   </div>
 
@@ -72,6 +67,12 @@
     </div>
   </div>
 
+  <script type="module">
+    import { createClient } from 'https://esm.sh';
+    window.createSupabaseClient = createClient;
+    const st = document.getElementById('status-msg');
+    if (st) st.innerText = 'Server pripravený (zadaj kód a vyber rolu)';
+  </script>
   <script src="network.js"></script>
   <script src="game.js"></script>
 </body>
