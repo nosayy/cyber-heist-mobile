@@ -67,11 +67,21 @@
     </div>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh';
-    window.createSupabaseClient = createClient;
-    const st = document.getElementById('status-msg');
-    if (st) st.innerText = 'Server pripravený (zadaj kód a vyber rolu)';
+  <script>
+    (function() {
+      const s = document.createElement('script');
+      s.src = 'https://' + 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      s.onload = function() {
+        window.createSupabaseClient = window.supabase.createClient;
+        const st = document.getElementById('status-msg');
+        if (st) st.innerText = 'Server pripravený (zadaj kód a vyber rolu)';
+      };
+      s.onerror = function() {
+        const st = document.getElementById('status-msg');
+        if (st) st.innerText = 'Chyba načítania knižnice zo siete.';
+      };
+      document.head.appendChild(s);
+    })();
   </script>
   <script src="network.js"></script>
   <script src="game.js"></script>
