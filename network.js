@@ -4,8 +4,8 @@ const SUPABASE_KEY = 'sb_publishable_LMxmfSdYNmRQ_TCw4Q-nGg_8yABPVZF';
 let supabaseClient = null;
 
 function getSupabase() {
-  if (!supabaseClient && window.supabase) {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  if (!supabaseClient && window.createSupabaseClient) {
+    supabaseClient = window.createSupabaseClient(SUPABASE_URL, SUPABASE_KEY);
   }
   return supabaseClient;
 }
@@ -21,8 +21,8 @@ const Network = {
   connect(roomCode, role, onEvent, onPresence) {
     const sb = getSupabase();
     if (!sb) {
-      alert('Knižnica sa ešte načítava, klikni znova o sekundu.');
-      return;
+      document.getElementById('status-msg').innerText = 'Chyba: Knižnica sa ešte nenačítala, obnov stránku.';
+      return false;
     }
 
     this.roomCode = roomCode;
@@ -52,11 +52,15 @@ const Network = {
       if (this.onPresenceCallback) this.onPresenceCallback(this.partnerOnline);
     });
 
-    this.channel.subscribe(async (status) => {
+    this.channel.subscribe((status) => {
+      const st = document.getElementById('status-msg');
+      if (st) st.innerText = 'Stav spojenia: ' + status;
       if (status === 'SUBSCRIBED') {
-        await this.channel.track({ role: this.role, joined_at: Date.now() });
+        this.channel.track({ role: this.role, joined_at: Date.now() });
       }
     });
+
+    return true;
   },
 
   send(payload) {
