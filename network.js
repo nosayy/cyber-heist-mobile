@@ -1,7 +1,14 @@
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://' + 'vusvhzhegwzurgsceebc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_LMxmfSdYNmRQ_TCw4Q-nGg_8yABPVZF';
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabaseClient = null;
+
+function getSupabase() {
+  if (!supabaseClient && window.supabase) {
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+  return supabaseClient;
+}
 
 const Network = {
   channel: null,
@@ -12,29 +19,32 @@ const Network = {
   onPresenceCallback: null,
 
   connect(roomCode, role, onEvent, onPresence) {
+    const sb = getSupabase();
+    if (!sb) {
+      alert('Knižnica sa ešte načítava, klikni znova o sekundu.');
+      return;
+    }
+
     this.roomCode = roomCode;
     this.role = role;
     this.onEventCallback = onEvent;
     this.onPresenceCallback = onPresence;
 
     if (this.channel) {
-      supabaseClient.removeChannel(this.channel);
+      sb.removeChannel(this.channel);
     }
 
-    // Vytvorenie izolovaného kanála pre konkrétnu miestnosť
-    this.channel = supabaseClient.channel(`room_${roomCode}`, {
+    this.channel = sb.channel(`room_${roomCode}`, {
       config: {
         broadcast: { self: false },
         presence: { key: role }
       }
     });
 
-    // Prijímanie herných udalostí (poloha, hackovanie, alarm)
     this.channel.on('broadcast', { event: 'game_msg' }, ({ payload }) => {
       if (this.onEventCallback) this.onEventCallback(payload);
     });
 
-    // Sledovanie pripojenia/odpojenia spoluhráča (Presence)
     this.channel.on('presence', { event: 'sync' }, () => {
       const state = this.channel.presenceState();
       const partnerRole = this.role === 'AGENT' ? 'HACKER' : 'AGENT';
